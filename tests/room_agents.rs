@@ -183,6 +183,8 @@ async fn rooms_support_more_than_eight_agents_and_view_targets() {
             "state": {
                 "panel": "conversation",
                 "selected_conversation_id": room_id,
+                "draft": "",
+                "search": "",
                 "target_agent_ids": agent_ids
             }
         })),
@@ -206,6 +208,8 @@ async fn rooms_support_more_than_eight_agents_and_view_targets() {
             "state": {
                 "panel": "conversation",
                 "selected_conversation_id": room_id,
+                "draft": "",
+                "search": "",
                 "target_agent_ids": exact_max
             }
         })),
@@ -227,6 +231,8 @@ async fn rooms_support_more_than_eight_agents_and_view_targets() {
             "state": {
                 "panel": "conversation",
                 "selected_conversation_id": room_id,
+                "draft": "",
+                "search": "",
                 "target_agent_ids": too_many
             }
         })),
@@ -243,6 +249,8 @@ async fn rooms_support_more_than_eight_agents_and_view_targets() {
             "state": {
                 "panel": "conversation",
                 "selected_conversation_id": room_id,
+                "draft": "",
+                "search": "",
                 "target_agent_ids": ["x".repeat(81)]
             }
         })),
