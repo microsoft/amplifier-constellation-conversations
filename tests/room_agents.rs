@@ -100,15 +100,17 @@ async fn rooms_support_more_than_eight_agents_and_view_targets() {
             "/api/v1/agents",
             Some(json!({
                 "id": id,
-                "label": format!("Agent {i}"),
-                "command": "does-not-exist",
-                "args": [],
-                "cwd": cwd,
-                "timeout_seconds": 30
+                "config": {
+                    "label": format!("Agent {i}"),
+                    "command": "does-not-exist",
+                    "args": [],
+                    "cwd": cwd,
+                    "timeout_seconds": 30
+                }
             })),
         )
         .await;
-        assert_eq!(st, StatusCode::CREATED, "add_agent {i}: {body}");
+        assert_eq!(st, StatusCode::OK, "add_agent {i}: {body}");
         agent_ids.push(id);
     }
 
@@ -179,6 +181,7 @@ async fn rooms_support_more_than_eight_agents_and_view_targets() {
         Some(json!({
             "expected_revision": 0,
             "state": {
+                "panel": "conversation",
                 "selected_conversation_id": room_id,
                 "target_agent_ids": agent_ids
             }
@@ -201,6 +204,7 @@ async fn rooms_support_more_than_eight_agents_and_view_targets() {
         Some(json!({
             "expected_revision": saved["revision"],
             "state": {
+                "panel": "conversation",
                 "selected_conversation_id": room_id,
                 "target_agent_ids": exact_max
             }
@@ -221,6 +225,7 @@ async fn rooms_support_more_than_eight_agents_and_view_targets() {
         Some(json!({
             "expected_revision": saved["revision"],
             "state": {
+                "panel": "conversation",
                 "selected_conversation_id": room_id,
                 "target_agent_ids": too_many
             }
@@ -236,6 +241,7 @@ async fn rooms_support_more_than_eight_agents_and_view_targets() {
         Some(json!({
             "expected_revision": saved["revision"],
             "state": {
+                "panel": "conversation",
                 "selected_conversation_id": room_id,
                 "target_agent_ids": ["x".repeat(81)]
             }
