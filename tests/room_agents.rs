@@ -9,7 +9,7 @@ use axum::{
     http::{Request, StatusCode, header},
 };
 use serde_json::{Value, json};
-use std::{collections::BTreeMap, sync::Arc};
+use std::collections::BTreeMap;
 use tempfile::TempDir;
 use tower::ServiceExt;
 
@@ -146,6 +146,17 @@ async fn rooms_support_more_than_eight_agents_and_view_targets() {
     assert_eq!(st, StatusCode::OK);
     assert_eq!(fetched["agents"].as_array().unwrap().len(), 12);
 
+    // Re-attaching an already-attached agent is idempotent and does not duplicate membership.
+    let (st, reattached) = send(
+        &f,
+        "POST",
+        &format!("/api/v1/conversations/{room_id}/agents"),
+        Some(json!({"agent_id": "agent-1", "share_history": true})),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK, "re-attach agent-1: {reattached}");
+    assert_eq!(reattached["agents"].as_array().unwrap().len(), 12);
+
     // Duplicate agent IDs are still rejected on room creation.
     let (st, dup) = send(
         &f,
@@ -178,6 +189,28 @@ async fn rooms_support_more_than_eight_agents_and_view_targets() {
         st,
         StatusCode::OK,
         "save view with 12 target_agent_ids: {saved}"
+    );
+
+    // Exact boundary: 100 target_agent_ids with an 80-byte ID succeeds.
+    let mut exact_max: Vec<String> = (0..99).map(|i| format!("a-{i}")).collect();
+    exact_max.push("x".repeat(80));
+    let (st, saved) = send(
+        &f,
+        "PUT",
+        &format!("/api/v1/views/{view_id}"),
+        Some(json!({
+            "expected_revision": saved["revision"],
+            "state": {
+                "selected_conversation_id": room_id,
+                "target_agent_ids": exact_max
+            }
+        })),
+    )
+    .await;
+    assert_eq!(
+        st,
+        StatusCode::OK,
+        "save view at exact 100/80 boundary: {saved}"
     );
 
     let too_many: Vec<String> = (0..101).map(|i| format!("a-{i}")).collect();
