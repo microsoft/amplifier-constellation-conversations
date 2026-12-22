@@ -448,9 +448,6 @@ pub async fn attach_agent(
     if s.agent(&a.agent_id)?.is_none() {
         return Err(ApiError::bad("Choose a configured agent connection"));
     }
-    if s.room_agents(&id)?.len() >= 8 {
-        return Err(ApiError::bad("A room supports at most eight agents"));
-    }
     let running = s.running.lock().unwrap();
     if running.contains_key(&id) {
         return Err(ApiError::busy());
