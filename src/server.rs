@@ -696,14 +696,13 @@ async fn create(
 ) -> ApiResult<(StatusCode, Json<Value>)> {
     let p = auth::check(&s, &h, "chat", true)?;
     let agents = t.agent_ids.unwrap_or_else(|| vec!["default".into()]);
-    if agents.len() > 8
-        || agents
-            .iter()
-            .collect::<std::collections::HashSet<_>>()
-            .len()
-            != agents.len()
+    if agents
+        .iter()
+        .collect::<std::collections::HashSet<_>>()
+        .len()
+        != agents.len()
     {
-        return Err(ApiError::bad("Choose up to eight distinct agents"));
+        return Err(ApiError::bad("Choose distinct agents"));
     }
     for id in &agents {
         if s.agent(id)?.is_none() {
@@ -1197,7 +1196,8 @@ async fn view_put(
         || v.state.dialog.as_deref().is_some_and(|d| d != "rename")
         || v.state.title_draft.chars().count() > 120
         || v.state.history_search.len() > 200
-        || v.state.target_agent_ids.len() > 8
+        || v.state.target_agent_ids.len() > 100
+        || v.state.target_agent_ids.iter().any(|id| id.len() > 80)
         || v.state.attachment_ids.len() > 4
         || v.state.invite_username.len() > 100
         || v.state.invite_agent_id.len() > 80
