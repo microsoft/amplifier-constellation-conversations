@@ -1009,3 +1009,24 @@ async fn http_intake_commits_companion_return_for_closed_call_or_retains_explici
         );
     }
 }
+
+#[tokio::test]
+async fn huddle_enrollment_supports_more_than_eight_participants() {
+    let f = fixture();
+    let (p, source) = parent(&f).await;
+    let d = huddle(&f, &p, &source).await;
+    let room = d["id"].as_str().unwrap();
+    for i in 1..=10 {
+        let tok = enroll(&f, room, &format!("agent-{i}")).await;
+        assert!(!tok.is_empty());
+    }
+    let read = ok(
+        &f,
+        "GET",
+        &format!("/api/v1/huddles/{room}"),
+        &f.token,
+        None,
+    )
+    .await;
+    assert_eq!(read["participants"].as_array().unwrap().len(), 10);
+}
