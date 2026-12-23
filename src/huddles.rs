@@ -551,14 +551,6 @@ pub async fn enroll(
     {
         let mut db = s.db.lock().unwrap();
         let tx = db.transaction()?;
-        let count: i64 = tx.query_row(
-            "SELECT COUNT(*) FROM huddle_participants WHERE room_id=?1 AND agent_id<>?2",
-            params![room, body.agent_id],
-            |r| r.get(0),
-        )?;
-        if count >= 8 {
-            return Err(ApiError::bad("A huddle supports up to eight participants"));
-        }
         // Explicit per-room replacement must not leave an older installation
         // credential authorized under the newly enrolled participant's identity.
         tx.execute("UPDATE huddle_auto_members SET revoked=1 WHERE room_id=?1 AND installation_id IN (SELECT id FROM huddle_installations WHERE json_extract(definition,'$.agent_id')=?2)",params![room,body.agent_id])?;

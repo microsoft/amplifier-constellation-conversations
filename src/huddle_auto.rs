@@ -380,11 +380,10 @@ fn ensure_impl(
         || !bounded(&body.title, 480)
         || body.title.chars().count() > 120
         || !bounded(&body.purpose, 2000)
-        || body.peer_installation_ids.len() > 7
         || body.peer_installation_ids.iter().any(|p| !valid_id(p))
     {
         return Err(ApiError::bad(
-            "Use a UUID, short title/purpose, and up to seven known peers",
+            "Use a UUID, short title/purpose, and valid peer installation IDs",
         ));
     }
     body.peer_installation_ids.sort();
@@ -430,8 +429,6 @@ fn ensure_impl(
                 for p in all {
                     let known:Option<bool>=tx.query_row("SELECT revoked FROM huddle_auto_members WHERE room_id=?1 AND installation_id=?2",params![room,p.id],|r|r.get(0)).optional()?;
                     if known.is_some() {continue;}
-                    let count:i64=tx.query_row("SELECT COUNT(*) FROM huddle_participants WHERE room_id=?1",[&room],|r|r.get(0))?;
-                    if count>=8{return Err(ApiError::bad("A huddle supports up to eight participants"));}
                     let existing:bool=tx.query_row("SELECT EXISTS(SELECT 1 FROM huddle_participants WHERE room_id=?1 AND agent_id=?2)",params![room,p.agent_id],|r|r.get(0))?;
                     if existing{return Err(conflict("This agent already participates through another connection"));}
                     tx.execute("INSERT INTO huddle_participants(room_id,agent_id,label,connection_id,token_hash) VALUES(?1,?2,?3,?4,?5)",params![room,p.agent_id,p.label,p.connection_id,auth::digest(&auth::random_token())])?;

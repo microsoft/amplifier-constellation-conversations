@@ -773,3 +773,18 @@ async fn newly_configured_local_contact_can_link_existing_installation_without_n
         room["id"]
     );
 }
+
+#[tokio::test]
+async fn automatic_huddle_ensure_supports_more_than_eight_participants() {
+    let f = fixture();
+    let lead = registered(&f, "lead", "world").await;
+    let mut peer_names = Vec::new();
+    for i in 1..=9 {
+        let name = format!("peer-{i}");
+        registered(&f, &name, "world").await;
+        peer_names.push(name);
+    }
+    let peer_refs: Vec<&str> = peer_names.iter().map(String::as_str).collect();
+    let room = ensure(&f, &lead, ensure_body("lead", "world", peer_refs)).await;
+    assert_eq!(room["participants"].as_array().unwrap().len(), 10);
+}
